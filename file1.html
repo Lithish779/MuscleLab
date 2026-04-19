@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance</title>
+    <style>
+        body { font-family: Arial, sans-serif; text-align: center; padding: 20px; }
+        h2 { color: #333; }
+        form { margin: 20px auto; width: 300px; }
+        input, button { padding: 10px; margin: 10px; width: 90%; }
+        table { margin: 20px auto; border-collapse: collapse; width: 80%; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+        th { background-color: #f4f4f4; }
+    </style>
+</head>
+<body>
+
+    <h2>Student Attendance</h2>
+    
+    <form id="attendanceForm">
+        <input type="text" id="studentName" placeholder="Enter Name" required>
+        <button type="submit">Mark Attendance</button>
+    </form>
+
+    <h3>Attendance List</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Time</th>
+            </tr>
+        </thead>
+        <tbody id="attendanceTable">
+            {% for entry in attendance %}
+            <tr>
+                <td>{{ entry.name }}</td>
+                <td>{{ entry.time }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <script>
+        document.getElementById("attendanceForm").addEventListener("submit", function(event) {
+            event.preventDefault();
+            let name = document.getElementById("studentName").value;
+
+            fetch("/mark_attendance", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ name: name })
+            })
+            .then(response => response.json())
+            .then(data => {
+                alert(data.message);
+                location.reload();
+            });
+
+            document.getElementById("studentName").value = "";
+        });
+    </script>
+
+</body>
+</html>
